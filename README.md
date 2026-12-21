@@ -78,3 +78,13 @@ ws.onmessage = (e) => console.log("LIVE UPDATE:", JSON.parse(e.data));
 ## Scaling Notes
 - **Current:** In-memory WebSocket manager + SQLite (single worker, suitable for local demo/testing).
 - **Production upgrade:** Replace SQLite with **PostgreSQL** (with row-level locking) and add **Redis Pub/Sub** so WebSocket broadcasts work across multiple server workers.
+## AI Usage Log
+
+AI assistance (Gemini) was used as a coding collaborator and troubleshooting guide during development:
+
+* **Backend Scaffolding & Core Logic:** Structured FastAPI routes, SQLAlchemy models, status lifecycle validation, and Haversine great-circle distance calculation for nearest-rider auto-dispatch.
+* **Testing & Cleanup:** Wrote and verified the `pytest` suite (`4/4` passing tests) and removed unused empty placeholder files (`auth.py`, `deps.py`, `eval_hooks.py`, `security.py`).
+* **Deployment Debugging:** Diagnosed the Render build failure (`pydantic-core` metadata generation error on Python 3.14) and resolved it by pinning `PYTHON_VERSION=3.12.7`.
+* **Documentation:** Drafted `ARCHITECTURE.md` (system diagram, data model, and scaling trade-offs) and updated `README.md` with the live Render URL.
+
+All code, endpoints, tests, and deployment configurations were run, verified, and reviewed locally and on Render before submission.
