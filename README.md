@@ -26,3 +26,52 @@ app/
 │   ├── database.py     # SQLAlchemy engine & session setup
 │   └── models.py       # Order & Rider models
 └── main.py             # FastAPI app entry point & WebSocket route
+```
+
+## Key Features
+- **Real-Time Tracking (`WS /ws/orders/{order_id}`):** Customers receive instant `ORDER_ASSIGNED`, `LOCATION_UPDATE`, and `STATUS_UPDATE` JSON events without polling.
+- **Nearest-Rider Auto-Dispatch (`POST /orders/{order_id}/auto-assign`):** Uses the **Haversine formula** to calculate distance between pickup coordinates and all `AVAILABLE` riders with valid coordinates, assigning the closest rider atomically to prevent double-booking.
+- **Strict Order State Machine:** Enforces valid transitions:
+  - `CREATED` → `ASSIGNED` (via assign/auto-assign) or `CANCELLED`
+  - `ASSIGNED` → `PICKED_UP` or `CANCELLED`
+  - `PICKED_UP` → `DELIVERED`
+  - `DELIVERED` / `CANCELLED` → terminal states (automatically frees rider back to `AVAILABLE`)
+
+## Setup & Run Locally
+```bash
+# 1. Create and activate virtual environment
+python -m venv venv
+venv\Scripts\activate   # Windows
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Start server
+uvicorn app.main:app --port 8001 --reload
+```
+Open Swagger UI at: `http://127.0.0.1:8001/docs`
+
+## Main API Endpoints
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/riders/` | Register a new rider |
+| `GET` | `/riders/` | List all riders |
+| `PATCH` | `/riders/{rider_id}/location` | Update rider GPS coordinates (broadcasts live update) |
+| `POST` | `/orders/` | Create a new order |
+| `GET` | `/orders/` | List all orders |
+| `GET` | `/orders/{order_id}` | Get order details by ID |
+| `POST` | `/orders/{order_id}/assign/{rider_id}` | Manually assign an available rider |
+| `POST` | `/orders/{order_id}/auto-assign` | Auto-assign nearest available rider (Haversine) |
+| `PATCH` | `/orders/{order_id}/status` | Update order status with validation |
+| `WS` | `/ws/orders/{order_id}` | Subscribe to live order & rider updates |
+
+## Quick WebSocket Test (Browser Console)
+```javascript
+const ws = new WebSocket("ws://127.0.0.1:8001/ws/orders/2");
+ws.onopen = () => console.log("CONNECTED!");
+ws.onmessage = (e) => console.log("LIVE UPDATE:", JSON.parse(e.data));
+```
+
+## Scaling Notes
+- **Current:** In-memory WebSocket manager + SQLite (single worker, suitable for local demo/testing).
+- **Production upgrade:** Replace SQLite with **PostgreSQL** (with row-level locking) and add **Redis Pub/Sub** so WebSocket broadcasts work across multiple server workers.
