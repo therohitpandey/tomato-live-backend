@@ -1,4 +1,7 @@
 # Tomato Live — Order Dispatch & Live Tracking Backend
+**Live API (Swagger Docs):** https://tomato-live-backend-eeih.onrender.com/docs
+**Health Check:** https://tomato-live-backend-eeih.onrender.com/health
+
 
 A real-time food delivery backend built with **FastAPI**, **SQLAlchemy (SQLite)**, and **WebSockets**. Supports rider management, order lifecycle validation, Haversine-based nearest-rider auto-dispatch, and live customer tracking.
 
